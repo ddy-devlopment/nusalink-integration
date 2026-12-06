@@ -9,6 +9,7 @@ tetap disabled.** Distribusi via GitHub tidak mengubah status acceptance.
 
 ## Instalasi 1x Command (Quickstart)
 
+Release publik terbaru: [rc-5f69588aaeb40b8e](https://github.com/ddy-devlopment/nusalink-integration/releases/tag/rc-5f69588aaeb40b8e).
 Jalankan sebagai `root` **setelah OS + script vendor fresh yang kompatibel terpasang**.
 Command di bawah mendeteksi otomatis IPv4 global VPS, membuat UUID node baru,
 mengecek/memasang prasyarat OS (`--ensure-deps`), menjalankan `preflight` + `install`,
@@ -17,14 +18,19 @@ menunggu aktivasi selesai, lalu mencetak JSON `status` beserta `nodeRegistration
 
 ```sh
 curl --fail --location --proto '=https' --tlsv1.2 \
-  https://github.com/OWNER/nusalink-integration/releases/download/TAG/install.sh \
+  https://github.com/ddy-devlopment/nusalink-integration/releases/download/rc-5f69588aaeb40b8e/install.sh \
   -o /root/nusalink-install.sh && \
-printf '%s  %s\n' INSTALL_SH_SHA256 /root/nusalink-install.sh | sha256sum --check - && \
+printf '%s  %s\n' b5a8e20fce86dbde71bfe5b5e8f3e2139fb4b6ebe5890e25d5a59b980998c05a /root/nusalink-install.sh | sha256sum --check - && \
 bash /root/nusalink-install.sh quickstart \
   --ensure-deps \
   --backup-recipient 'BASE64_X25519_PUBLIC_KEY' \
   --panel-ssh-key 'ssh-ed25519 PANEL_PUBLIC_KEY'
 ```
+
+Enam aset release telah diunduh ulang tanpa autentikasi dan seluruh checksum cocok.
+Alur bootstrap download/cache → `status` juga lulus pada container kosong.
+Ini bukan bukti pemasangan live fresh. Tag di atas menunjuk source release yang
+dibekukan; dokumentasi branch `main` dapat lebih baru.
 
 - Kedua *public key* bersifat tetap dan dapat dipakai ulang di semua VPS baru.
   **Private key backup tetap off-node; private key SSH panel tetap di host panel.**
