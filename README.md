@@ -9,22 +9,33 @@ tetap disabled.** Distribusi via GitHub tidak mengubah status acceptance.
 
 ## Instalasi dari GitHub Releases
 
-Gunakan command bertag versi yang dicetak oleh `python3 tools/build.py --repository OWNER/nusalink-integration`.
+Release publik: [rc-35a25d765aca146f](https://github.com/ddy-devlopment/nusalink-integration/releases/tag/rc-35a25d765aca146f).
+Jalankan sebagai root **setelah OS/vendor fresh yang kompatibel terpasang**.
 Command mengunduh `install.sh` dari release yang sama; script memverifikasi
 SHA256 archive, manifest, dan setiap payload sebelum memanggil installer.
 Tidak memakai `latest` yang berubah tanpa pin. Paket diunduh langsung oleh VPS,
 jadi tidak perlu transfer archive dari laptop.
 
 ```sh
-# OWNER dan TAG diganti dengan nilai release yang dipublikasikan.
 curl --fail --location --proto '=https' --tlsv1.2 \
-  https://github.com/OWNER/nusalink-integration/releases/download/TAG/install.sh \
-  -o /root/nusalink-install.sh
+  https://github.com/ddy-devlopment/nusalink-integration/releases/download/rc-35a25d765aca146f/install.sh \
+  -o /root/nusalink-install.sh && \
+printf '%s  %s\n' 99a7836ebe96eaced570df80bf137b8b0e650443d4205942f9d97252d5bb5828 /root/nusalink-install.sh | sha256sum --check - && \
 bash /root/nusalink-install.sh configure
+```
+
+Setelah konfigurasi selesai:
+
+```sh
 bash /root/nusalink-install.sh preflight
 bash /root/nusalink-install.sh install
 bash /root/nusalink-install.sh status
 ```
+
+Enam aset release telah diunduh ulang tanpa autentikasi dan checksum cocok.
+Alur bootstrap download/cache → `status` juga lulus pada container kosong.
+Ini bukan bukti pemasangan live fresh. Tag di atas menunjuk source release yang
+dibekukan; dokumentasi branch `main` dapat lebih baru.
 
 `configure` meminta IPv4 VPS, UUID node baru, public key X25519 untuk backup, dan
 public key Ed25519 koneksi panel. UUID boleh dikosongkan agar dibuat baru.
