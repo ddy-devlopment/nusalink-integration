@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+dist/
+.env*
+integration-settings.json
+*.key
+*.pem
+*.log
