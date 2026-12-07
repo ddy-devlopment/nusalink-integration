@@ -231,6 +231,67 @@ class DistributionTests(unittest.TestCase):
             self.assertEqual(out['nodeRegistration']['sshHostKeyFingerprint'], expected_fp)
             self.assertEqual(out['nodeRegistration']['sshHostPublicKey'], host_ed_pub)
 
+    def test_target_files_preserves_immutable_and_append_only_flags(self):
+        import fresh_install_support as support
+
+        _, admin_pub = _sample_keys()
+        _, panel_pub = _sample_keys()
+        with tempfile.TemporaryDirectory() as temp:
+            fs = Path(temp)
+            ssh_dir = fs / 'root/.ssh'
+            cron_dir = fs / 'etc/cron.d'
+            backup = fs / 'backup'
+            ssh_dir.mkdir(parents=True, mode=0o700)
+            cron_dir.mkdir(parents=True, mode=0o755)
+            backup.mkdir(mode=0o700)
+            ak = ssh_dir / 'authorized_keys'
+            ak.write_text(admin_pub + ' admin\n', encoding='utf-8')
+            ak.chmod(0o600)
+
+            active_flags = {str(ak): {'i', 'a'}}
+            orig_write = support.release.write
+
+            def fake_which(cmd):
+                return '/usr/bin/' + cmd if cmd in ('lsattr', 'chattr') else None
+
+            def fake_run(args, capture_output=True, text=True, timeout=15):
+                if args[0] == 'lsattr':
+                    target = args[-1]
+                    flags = active_flags.get(target, set())
+                    mask = '----' + ('i' if 'i' in flags else '-') + ('a' if 'a' in flags else '-') + '--------e-------'
+                    return subprocess.CompletedProcess(args, 0, stdout=f'{mask} {target}\n', stderr='')
+                if args[0] == 'chattr':
+                    target = args[-1]
+                    state = active_flags.setdefault(target, set())
+                    for tok in args[1:-1]:
+                        op, fl = tok[0], tok[1:]
+                        for ch in fl:
+                            if op == '-':
+                                state.discard(ch)
+                            elif op == '+':
+                                state.add(ch)
+                    return subprocess.CompletedProcess(args, 0, stdout='', stderr='')
+                return subprocess.CompletedProcess(args, 1, stdout='', stderr='unexpected')
+
+            def guarded_write(path, data, mode=0o600):
+                if active_flags.get(str(path)):
+                    raise PermissionError('IMMUTABLE_OR_APPEND_ONLY')
+                return orig_write(path, data, mode)
+
+            with mock.patch.object(support.shutil, 'which', side_effect=fake_which), \
+                 mock.patch.object(support.subprocess, 'run', side_effect=fake_run), \
+                 mock.patch.object(support.release, 'write', side_effect=guarded_write):
+                tf = support.TargetFiles(fs, panel_pub)
+                tf.prepare()
+                self.assertEqual(tf.ext_flags['/root/.ssh/authorized_keys'], ('i', 'a'))
+                journal = {}
+                tf.apply(backup, journal, lambda: None)
+                self.assertEqual(active_flags[str(ak)], {'i', 'a'})
+                self.assertIn(panel_pub, ak.read_text(encoding='utf-8'))
+                tf.rollback()
+                self.assertEqual(active_flags[str(ak)], {'i', 'a'})
+                self.assertEqual(ak.read_text(encoding='utf-8'), admin_pub + ' admin\n')
+
 
 if __name__ == '__main__':
     unittest.main()
