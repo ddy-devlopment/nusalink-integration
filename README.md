@@ -9,7 +9,7 @@ tetap disabled.** Distribusi via GitHub tidak mengubah status acceptance.
 
 ## Instalasi 1x Command (Quickstart)
 
-Release publik terbaru: [rc-5f69588aaeb40b8e](https://github.com/ddy-devlopment/nusalink-integration/releases/tag/rc-5f69588aaeb40b8e).
+Release publik terbaru: [rc-d49a27eb16d902cd](https://github.com/ddy-devlopment/nusalink-integration/releases/tag/rc-d49a27eb16d902cd).
 Jalankan sebagai `root` **setelah OS + script vendor fresh yang kompatibel terpasang**.
 Command di bawah mendeteksi otomatis IPv4 global VPS, membuat UUID node baru,
 mengecek/memasang prasyarat OS (`--ensure-deps`), menjalankan `preflight` + `install`,
@@ -18,9 +18,9 @@ menunggu aktivasi selesai, lalu mencetak JSON `status` beserta `nodeRegistration
 
 ```sh
 curl --fail --location --proto '=https' --tlsv1.2 \
-  https://github.com/ddy-devlopment/nusalink-integration/releases/download/rc-5f69588aaeb40b8e/install.sh \
+  https://github.com/ddy-devlopment/nusalink-integration/releases/download/rc-d49a27eb16d902cd/install.sh \
   -o /root/nusalink-install.sh && \
-printf '%s  %s\n' b5a8e20fce86dbde71bfe5b5e8f3e2139fb4b6ebe5890e25d5a59b980998c05a /root/nusalink-install.sh | sha256sum --check - && \
+printf '%s  %s\n' 4b8b3b4f2d6566b2e662ff38a70e6834d10eb9026173a8d8c9d36e52df7159e3 /root/nusalink-install.sh | sha256sum --check - && \
 bash /root/nusalink-install.sh quickstart \
   --ensure-deps \
   --backup-recipient 'BASE64_X25519_PUBLIC_KEY' \
