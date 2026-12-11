@@ -84,7 +84,7 @@ def engine_pins():
 
 
 def manifest_for(payload):
-    return {'format': 'nusalink-integration-release-v1', 'installationProfile': 'fresh-vendor-v1',
+    return {'format': 'wiralink-integration-release-v1', 'installationProfile': 'fresh-vendor-v1',
             'installerImplemented': True, 'freshNodeAcceptance': 'pending', 'readyForSales': False,
             'requirements': {'python': '>=3.10,<3.13', 'platform': 'Linux/systemd/root', 'cryptography': '>=3.4'},
             'files': {n: {'sha256': sha(raw), 'bytes': len(raw)} for n, raw in sorted(payload.items())}}
@@ -114,12 +114,12 @@ raise SystemExit(main())
     with gzip.GzipFile(fileobj=buffer, mode='wb', mtime=0, filename='') as compressed:
         with tarfile.open(fileobj=compressed, mode='w', format=tarfile.USTAR_FORMAT) as archive:
             for name, raw in sorted(payload.items()):
-                item = tarfile.TarInfo('nusalink-integration/' + name)
+                item = tarfile.TarInfo('wiralink-integration/' + name)
                 item.size, item.mode, item.mtime = len(raw), 0o644, 0
                 archive.addfile(item, io.BytesIO(raw))
     target = Path(output)
     target.mkdir(parents=True, exist_ok=True)
-    path = target / ('nusalink-integration-' + digest[:16] + '.tar.gz')
+    path = target / ('wiralink-integration-' + digest[:16] + '.tar.gz')
     raw = buffer.getvalue()
     with path.open('xb') as out:
         out.write(raw)
@@ -139,7 +139,7 @@ def verify(directory, digest):
     raw = read(root / 'manifest.json')
     require(sha(raw) == digest, 'MANIFEST_CHANGED')
     manifest = json.loads(raw)
-    require(manifest.get('format') == 'nusalink-integration-release-v1' and isinstance(manifest.get('files'), dict), 'MANIFEST_INVALID')
+    require(manifest.get('format') == 'wiralink-integration-release-v1' and isinstance(manifest.get('files'), dict), 'MANIFEST_INVALID')
     found = set()
     for path in root.rglob('*'):
         info = path.lstat()

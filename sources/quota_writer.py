@@ -115,7 +115,7 @@ def sample_idle_restart(identity, account, ledger):
 
 @contextmanager
 def collector_lock():
-    with open('/run/lock/nusalink-vpn.lock', 'a') as lock:
+    with open('/run/lock/wiralink-vpn.lock', 'a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         previous = bridge._LOCK_FD
         bridge._LOCK_FD = lock.fileno()
@@ -291,8 +291,8 @@ def scan():
 
 
 def main():
-    bridge.STATE = Path('/root/nusalink-lab/state')
-    bridge.POLICY = Path('/root/nusalink-lab/policy.json')
+    bridge.STATE = Path('/root/wiralink-lab/state')
+    bridge.POLICY = Path('/root/wiralink-lab/policy.json')
     try:
         result = scan()
         with bridge.mutation_lock():

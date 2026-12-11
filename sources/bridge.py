@@ -25,10 +25,10 @@ from create_guard import vacant_namespace
 import activation_validity
 
 BASE = Path('/usr/bin/api-serversellvpn')
-STATE = Path('/var/lib/nusalink-vpn')
+STATE = Path('/var/lib/wiralink-vpn')
 CONFIG = Path('/etc/xray/config.json')
-POLICY = Path('/etc/nusalink-vpn/policy.json')
-LOCK = '/run/lock/nusalink-vpn.lock'
+POLICY = Path('/etc/wiralink-vpn/policy.json')
+LOCK = '/run/lock/wiralink-vpn.lock'
 _LOCK_FD = None
 MARKERS = {'ssh': '#ssh#', 'vmess': '###', 'vless': '#&', 'trojan': '#!'}
 SUFFIX = {'ssh': 'SSH', 'vmess': 'VM', 'vless': 'VL', 'trojan': 'TR'}
@@ -138,7 +138,7 @@ def run_vendor(args, **kwargs):
     own, wanted = os.fstat(_LOCK_FD), os.stat(LOCK)
     require((own.st_dev, own.st_ino) == (wanted.st_dev, wanted.st_ino))
     fcntl.flock(_LOCK_FD, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    return run(args, pass_fds=(_LOCK_FD,), env={**os.environ, 'NUSALINK_LOCK_FD': str(_LOCK_FD)}, **kwargs)
+    return run(args, pass_fds=(_LOCK_FD,), env={**os.environ, 'WIRALINK_LOCK_FD': str(_LOCK_FD)}, **kwargs)
 
 
 def vendor_runner(args, _fence_intent=None, **kwargs):
@@ -250,7 +250,7 @@ def renew_vendor_lock(account, expiry):
     path, lines, matches = vendor_lock_row(account)
     require(account.get('vendorLockOwned') is True and len(matches) == 1)
     lines[matches[0]] = f'{MARKERS[account["protocol"]]} {account["username"]} {expiry} {account["data"]["uuid"]}\n'
-    temporary = path.with_name('.nusalink-lock-' + secrets.token_hex(6))
+    temporary = path.with_name('.wiralink-lock-' + secrets.token_hex(6))
     with temporary.open('w') as stream:
         stream.write(''.join(lines))
         stream.flush()
@@ -348,7 +348,7 @@ def edit_config(protocol, username, action, expiry=None, saved_blocks=None):
     if candidate == original:
         return
     # Validate before replacing the live file; keep owner/mode and rollback only our write.
-    tmp = CONFIG.with_name('.nusalink-' + secrets.token_hex(6) + '.json')
+    tmp = CONFIG.with_name('.wiralink-' + secrets.token_hex(6) + '.json')
     fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     try:
         with os.fdopen(fd, 'w') as stream:
@@ -715,7 +715,7 @@ def execute_account(request, account_path, target_restriction=None):
             require(re.fullmatch(r'[A-Za-z0-9@#$!_-]{6,32}', request.get('password', '')))
             args = [username, request['password'], str(ip), str(days)]
         # Original vendor script is serialized by the bridge lock; installed wrapper is bypassed.
-        script = BASE / ('create_' + protocol + '.sh.nusalink-original')
+        script = BASE / ('create_' + protocol + '.sh.wiralink-original')
         require(engine is not None or script.is_file())
         save(account_path.with_name('create-intent-' + account_path.name), {'protocol': protocol, 'requestedUsername': username, 'commandId': request['commandId'], 'status': 'dispatching'})
         diagnostics = CreateDiagnostics(account_path, request['commandId'])

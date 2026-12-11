@@ -4,8 +4,8 @@ import json
 from pathlib import Path
 import bridge
 
-bridge.STATE = Path('/root/nusalink-lab/state')
-bridge.POLICY = Path('/root/nusalink-lab/policy.json')
+bridge.STATE = Path('/root/wiralink-lab/state')
+bridge.POLICY = Path('/root/wiralink-lab/policy.json')
 try:
     print(json.dumps(bridge.main()))
 except Exception:

@@ -1,7 +1,7 @@
 """Linux-only durable quota-v2 coordinator boundary; no bridge integration.
 
 The caller supplies an existing private state root and trusted verifier. Every
-operation takes /run/lock/nusalink-vpn.lock (inject a path for isolated tests).
+operation takes /run/lock/wiralink-vpn.lock (inject a path for isolated tests).
 Callbacks run UNDER that lock and must not acquire it recursively. A coordinator
 already holding it may pass held_lock_fd; the store never closes/unlocks that FD
 and verifies the current process's exclusive flock and named inode on every call.
@@ -49,7 +49,7 @@ import uuid
 import quota_periods as periods
 
 
-LOCK = Path('/run/lock/nusalink-vpn.lock')
+LOCK = Path('/run/lock/wiralink-vpn.lock')
 
 
 def _fail(code):

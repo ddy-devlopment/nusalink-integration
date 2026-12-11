@@ -151,7 +151,7 @@ class LaunchProvenance:
         runtime_bytes = metadata.raw_json(metadata.runtime(read_protected(config)))
         if metadata.signature(config) != initial or config.stat().st_ctime_ns != ctime:
             fail('CONFIG_CHANGED')
-        fd = os.memfd_create('nusalink-xray-runtime', os.MFD_ALLOW_SEALING)
+        fd = os.memfd_create('wiralink-xray-runtime', os.MFD_ALLOW_SEALING)
         try:
             with os.fdopen(os.dup(fd), 'wb') as stream:
                 stream.write(runtime_bytes)

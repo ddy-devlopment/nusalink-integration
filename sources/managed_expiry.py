@@ -251,7 +251,7 @@ def dispatch_source(source, root, fd):
     import bridge
     from vendor_guard import verify_vendor_manifest
     from xray_loaded_config import legacy_writer_guard
-    own, wanted = os.fstat(fd), os.stat('/run/lock/nusalink-vpn.lock')
+    own, wanted = os.fstat(fd), os.stat('/run/lock/wiralink-vpn.lock')
     require((own.st_dev, own.st_ino) == (wanted.st_dev, wanted.st_ino), 'LOCK_REQUIRED')
     bridge.STATE, bridge.POLICY = root / 'state', root / 'policy.json'
     bridge._LOCK_FD = fd

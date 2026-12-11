@@ -20,8 +20,8 @@ import uuid
 import vendor_maintenance_scheduler as maintenance
 
 HOST = None  # Installation settings must supply a validated fresh target.
-ROOT = Path('/root/nusalink-lab')
-STAGE = Path('/root/nusalink-integration-stage')
+ROOT = Path('/root/wiralink-lab')
+STAGE = Path('/root/wiralink-integration-stage')
 CONFIG_SHA256 = None
 WRITERS = {
     '/usr/bin/xp': '2d276e2d6234314eed4793ae732ee0a4390451bc518a58f9c55b945d16631b7f',
@@ -224,9 +224,9 @@ def main(filesystem=Path('/'), *, stage_path=None, installation=None):
         sources[name] = raw
     dependencies(sources)
     for name, sha in WRITERS.items():
-        if digest(read(at(name))) != sha or os.path.lexists(at(name + '.nusalink-original')):
+        if digest(read(at(name))) != sha or os.path.lexists(at(name + '.wiralink-original')):
             raise ValueError('FRESH_RELEASE_VENDOR_CHANGED')
-    cron = at('/etc/cron.d/nusalink-fresh')
+    cron = at('/etc/cron.d/wiralink-fresh')
     if os.path.lexists(cron):
         raise ValueError('FRESH_RELEASE_SCHEDULE_EXISTS')
     recipient = read(stage / 'backup-recipient.pub')
@@ -245,7 +245,7 @@ def main(filesystem=Path('/'), *, stage_path=None, installation=None):
             raise ValueError('FRESH_RELEASE_ENGINE_CHANGED')
     # Fail before publication if imports changed stage contents or loaded bytecode.
     require(all(read(stage / 'sources' / name) == raw for name, raw in sources.items()), 'SOURCE_CHANGED')
-    with locked(at('/run/lock/nusalink-vpn.lock')):
+    with locked(at('/run/lock/wiralink-vpn.lock')):
         require(not os.path.lexists(root) and not os.path.lexists(cron), 'ROOT_CHANGED')
         # Caller owns service bracketing. A stopped cron prevents a new stock job
         # racing the process scan/publication; detached jobs are checked below.
@@ -273,7 +273,7 @@ def main(filesystem=Path('/'), *, stage_path=None, installation=None):
         for name, sha in WRITERS.items():
             path = at(name)
             raw = read(path)
-            require(digest(raw) == sha and not os.path.lexists(at(name + '.nusalink-original')), 'VENDOR_CHANGED')
+            require(digest(raw) == sha and not os.path.lexists(at(name + '.wiralink-original')), 'VENDOR_CHANGED')
             info = path.stat()
             require(info.st_gid == 0 and not os.listxattr(path), 'VENDOR_METADATA_UNSUPPORTED')
             originals[name] = (raw, stat.S_IMODE(info.st_mode))
@@ -391,8 +391,8 @@ def main(filesystem=Path('/'), *, stage_path=None, installation=None):
                 original = read(path)
                 if digest(original) != sha:
                     raise ValueError('FRESH_RELEASE_VENDOR_CHANGED')
-                require(not os.path.lexists(at(name + '.nusalink-original')), 'SIDECAR_CHANGED')
-                sidecar = at(name + '.nusalink-original')
+                require(not os.path.lexists(at(name + '.wiralink-original')), 'SIDECAR_CHANGED')
+                sidecar = at(name + '.wiralink-original')
                 write(sidecar, original, 0o700)
                 wrapper = f'#!/bin/bash\nexec /usr/bin/python3 {ROOT}/vendor_dispatch.py {name} "$@"\n'
                 journal['writers'][name]['phase'] = 'replace-intent'
@@ -401,9 +401,9 @@ def main(filesystem=Path('/'), *, stage_path=None, installation=None):
                 write(path, wrapper, 0o755)
                 journal['writers'][name]['phase'] = 'wrapped'
                 write(journal_path, journal)
-                enrolled['writers'][name] = {'source': name + '.nusalink-original', 'sha256': sha}
+                enrolled['writers'][name] = {'source': name + '.wiralink-original', 'sha256': sha}
                 vendor_manifest[name] = digest(wrapper.encode())
-                vendor_manifest[name + '.nusalink-original'] = sha
+                vendor_manifest[name + '.wiralink-original'] = sha
             vendor_manifest.update({str(ROOT / 'vendor-engine' / name): sha for name, sha in pins.items()})
             write(root / 'writer-enrollment.json', enrolled)
             write(root / 'vendor-manifest.json', vendor_manifest)
@@ -419,13 +419,13 @@ def main(filesystem=Path('/'), *, stage_path=None, installation=None):
             policy['mutations'] = True
             write(root / 'policy.json', policy)
             schedule = ('SHELL=/bin/sh\nPATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\n'
-                        '* * * * * root /usr/bin/python3 /root/nusalink-lab/quota_writer.py >/dev/null 2>&1\n'
-                        '* * * * * root /usr/bin/python3 /root/nusalink-lab/ssh_limiter.py >/dev/null 2>&1\n'
+                        '* * * * * root /usr/bin/python3 /root/wiralink-lab/quota_writer.py >/dev/null 2>&1\n'
+                        '* * * * * root /usr/bin/python3 /root/wiralink-lab/ssh_limiter.py >/dev/null 2>&1\n'
                         '* * * * * root /usr/bin/xp >/dev/null 2>&1\n'
-                        '17 * * * * root /usr/bin/python3 /root/nusalink-lab/backup_export.py --format-version 3 >/dev/null 2>&1\n')
+                        '17 * * * * root /usr/bin/python3 /root/wiralink-lab/backup_export.py --format-version 3 >/dev/null 2>&1\n')
             if fresh:
                 schedule = schedule.replace('--format-version 3', '--format-version 4')
-                schedule += '* * * * * root /usr/bin/python3 /root/nusalink-lab/xray_limiter.py >/dev/null 2>&1\n'
+                schedule += '* * * * * root /usr/bin/python3 /root/wiralink-lab/xray_limiter.py >/dev/null 2>&1\n'
             write(cron, schedule, 0o644)
             journal.update(status='activated', configSha256=config_sha,
                            sources=manifest, vendor=vendor_manifest)

@@ -14,8 +14,8 @@ import fresh_vendor_profile as profile
 import integration_release as package
 from fresh_install_support import ProxyChange, TargetFiles
 
-STAGE = Path('/root/nusalink-integration-stage')
-UNIT = 'nusalink-integration-install'
+STAGE = Path('/root/wiralink-integration-stage')
+UNIT = 'wiralink-integration-install'
 
 
 def target_settings(path):
@@ -40,7 +40,7 @@ def preflight(bundle, digest, settings):
         release.require(package.sha(package.read(Path(bundle) / 'vendor-engine' / name)) == expected, 'ENGINE_CHANGED')
     for name, expected in release.WRITERS.items():
         release.require(package.sha(release.read(Path(name))) == expected
-                        and not os.path.lexists(name + '.nusalink-original'), 'VENDOR_CHANGED')
+                        and not os.path.lexists(name + '.wiralink-original'), 'VENDOR_CHANGED')
     release.require(package.sha(release.read(Path(release.maintenance.CPU_CRON))) == release.maintenance.CPU_CRON_SHA256,
                     'CPU_CRON_CHANGED')
     cron = release.maintenance.read_cron(Path(release.maintenance.ROOT_CRON))

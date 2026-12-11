@@ -18,8 +18,8 @@ def main():
     parser.add_argument('--repository', required=True)
     parser.add_argument('--output', type=Path, default=ROOT / 'dist')
     args = parser.parse_args()
-    if not re.fullmatch(r'[A-Za-z0-9-]+/nusalink-integration', args.repository):
-        parser.error('repository must be OWNER/nusalink-integration')
+    if not re.fullmatch(r'[A-Za-z0-9-]+/wiralink-integration', args.repository):
+        parser.error('repository must be OWNER/wiralink-integration')
     audit.scan()
     result = integration_release.build(ROOT / 'vendor-engine', args.output)
     descriptor = {'repository': args.repository, 'tag': 'rc-' + result['manifestSha256'][:16],
@@ -29,7 +29,7 @@ def main():
     marker = 'RELEASE = None  # Replaced with the pinned release descriptor at build time.'
     assert template.count(marker) == 1
     program = template.replace(marker, 'RELEASE = ' + repr(descriptor))
-    shell = '#!/bin/bash\nset -euo pipefail\nexec /usr/bin/python3 -I -B - "$@" <<\'NUSALINK_BOOTSTRAP\'\n' + program + '\nNUSALINK_BOOTSTRAP\n'
+    shell = '#!/bin/bash\nset -euo pipefail\nexec /usr/bin/python3 -I -B - "$@" <<\'WIRALINK_BOOTSTRAP\'\n' + program + '\nWIRALINK_BOOTSTRAP\n'
     with (args.output / 'install.sh').open('x', encoding='utf-8', newline='\n') as out:
         out.write(shell)
     with (args.output / 'release.json').open('x', encoding='utf-8', newline='\n') as out:

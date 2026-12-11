@@ -67,7 +67,7 @@ class DistributionTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'ARCHIVE_HASH_MISMATCH'):
                 bootstrap.archive_files(archive, descriptor)
             archive.write_bytes(original)
-            for name, symlink in (('../outside', False), ('nusalink-integration/link', True)):
+            for name, symlink in (('../outside', False), ('wiralink-integration/link', True)):
                 with tarfile.open(archive, 'w:gz') as tar:
                     member = tarfile.TarInfo(name)
                     if symlink:
@@ -89,7 +89,7 @@ class DistributionTests(unittest.TestCase):
             files['install.py'] += b'\n# changed\n'
             with tarfile.open(archive, 'w:gz') as tar:
                 for name, raw in files.items():
-                    entry = tarfile.TarInfo('nusalink-integration/' + name)
+                    entry = tarfile.TarInfo('wiralink-integration/' + name)
                     entry.size = len(raw)
                     tar.addfile(entry, io.BytesIO(raw))
             descriptor['archiveSha256'] = hashlib.sha256(archive.read_bytes()).hexdigest()

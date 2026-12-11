@@ -14,7 +14,7 @@ import time
 
 import fresh_release as release
 
-UNIT = 'nusalink-integration-install'
+UNIT = 'wiralink-integration-install'
 JOURNAL = 'fresh-activation.json'
 
 

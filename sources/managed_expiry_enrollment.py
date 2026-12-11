@@ -16,7 +16,7 @@ import managed_expiry_inventory as inventory
 from recovery_guard import validate_snapshot
 from activation_validity import confirmed_expiry
 
-LOCK = Path('/run/lock/nusalink-vpn.lock')
+LOCK = Path('/run/lock/wiralink-vpn.lock')
 MAX_RECORD = 4 * 1024 * 1024
 
 

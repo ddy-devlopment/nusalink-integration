@@ -20,11 +20,11 @@ RELEASE = None  # Replaced with the pinned release descriptor at build time.
 MAX_ARCHIVE = 8 * 1024 * 1024
 MAX_TOTAL = 32 * 1024 * 1024
 SETTINGS_PATH = Path('/root/integration-settings.json')
-STAGE_PATH = Path('/root/nusalink-integration-stage')
-LAB_ROOT_PATH = Path('/root/nusalink-lab')
+STAGE_PATH = Path('/root/wiralink-integration-stage')
+LAB_ROOT_PATH = Path('/root/wiralink-lab')
 SSH_HOST_ED25519_PUB = Path('/etc/ssh/ssh_host_ed25519_key.pub')
 MACHINE_ID_PATH = Path('/etc/machine-id')
-INSTALL_UNIT = 'nusalink-integration-install'
+INSTALL_UNIT = 'wiralink-integration-install'
 
 
 def require(ok, code):
@@ -150,7 +150,7 @@ def archive_files(path, release):
         for member in archive:
             name = PurePosixPath(member.name)
             require(member.isfile() and not name.is_absolute() and len(name.parts) > 1
-                    and name.parts[0] == 'nusalink-integration'
+                    and name.parts[0] == 'wiralink-integration'
                     and all(re.fullmatch(r'[A-Za-z0-9_.-]+', p) and p not in ('.', '..') for p in name.parts)
                     and member.name == name.as_posix(), 'ARCHIVE_PATH_INVALID')
             relative = '/'.join(name.parts[1:])
@@ -160,7 +160,7 @@ def archive_files(path, release):
             files[relative] = archive.extractfile(member).read()
     require('manifest.json' in files and sha(files['manifest.json']) == release['manifestSha256'], 'MANIFEST_HASH_MISMATCH')
     manifest = json.loads(files['manifest.json'])
-    require(manifest.get('format') == 'nusalink-integration-release-v1'
+    require(manifest.get('format') == 'wiralink-integration-release-v1'
             and manifest.get('readyForSales') is False
             and set(files) == set(manifest['files']) | {'manifest.json'}, 'MANIFEST_INVALID')
     for name, row in manifest['files'].items():
@@ -170,7 +170,7 @@ def archive_files(path, release):
 
 def download(url, destination):
     require(url.startswith('https://github.com/'), 'DOWNLOAD_URL_INVALID')
-    request = urllib.request.Request(url, headers={'User-Agent': 'nusalink-integration-installer'})
+    request = urllib.request.Request(url, headers={'User-Agent': 'wiralink-integration-installer'})
     with urllib.request.urlopen(request, timeout=60) as response:
         require(response.url.startswith('https://'), 'DOWNLOAD_TLS_REQUIRED')
         with destination.open('xb') as out:
@@ -195,7 +195,7 @@ def protected_directory(path):
 
 
 def bundle(release):
-    parent = Path('/root/nusalink-downloads')
+    parent = Path('/root/wiralink-downloads')
     protected_directory(parent)
     dest = parent / release['manifestSha256']
     if os.path.lexists(dest):
@@ -203,7 +203,7 @@ def bundle(release):
         archive = dest / release['archive']
         require(not archive.is_symlink() and archive.is_file(), 'DOWNLOAD_INCOMPLETE_INSPECT')
         files = archive_files(archive, release)
-        root = dest / 'nusalink-integration'
+        root = dest / 'wiralink-integration'
         require(root.is_dir() and not root.is_symlink(), 'EXTRACTION_INCOMPLETE_INSPECT')
         found = set()
         for p in root.rglob('*'):
@@ -219,7 +219,7 @@ def bundle(release):
     url = 'https://github.com/' + release['repository'] + '/releases/download/' + release['tag'] + '/' + release['archive']
     download(url, archive)
     files = archive_files(archive, release)
-    root = dest / 'nusalink-integration'
+    root = dest / 'wiralink-integration'
     root.mkdir(mode=0o700)
     for name, raw in files.items():
         path = root / name
@@ -395,10 +395,10 @@ def quickstart(root, release, args=None, *, settings_path=None, stage_path=None,
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=('quickstart', 'configure', 'preflight', 'install', 'status'))
-    parser.add_argument('--host', default=os.environ.get('NUSALINK_HOST', ''))
-    parser.add_argument('--node-id', default=os.environ.get('NUSALINK_NODE_ID', ''))
-    parser.add_argument('--backup-recipient', default=os.environ.get('NUSALINK_BACKUP_RECIPIENT', ''))
-    parser.add_argument('--panel-ssh-key', default=os.environ.get('NUSALINK_PANEL_SSH_KEY', ''))
+    parser.add_argument('--host', default=os.environ.get('WIRALINK_HOST', ''))
+    parser.add_argument('--node-id', default=os.environ.get('WIRALINK_NODE_ID', ''))
+    parser.add_argument('--backup-recipient', default=os.environ.get('WIRALINK_BACKUP_RECIPIENT', ''))
+    parser.add_argument('--panel-ssh-key', default=os.environ.get('WIRALINK_PANEL_SSH_KEY', ''))
     parser.add_argument('--ensure-deps', action='store_true')
     args = parser.parse_args()
     require(sys.platform == 'linux' and os.geteuid() == 0, 'LINUX_ROOT_REQUIRED')

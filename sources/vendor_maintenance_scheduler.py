@@ -12,7 +12,7 @@ import subprocess
 import sys
 import time
 
-ROOT = Path('/root/nusalink-lab')
+ROOT = Path('/root/wiralink-lab')
 AUTOCPU = '/usr/bin/autocpu'
 AUTOCPU_SHA256 = 'f046d7609b8f2367e055583b68c9884418364659b23a713d8446e9a3160949b5'
 CPU_CRON = '/etc/cron.d/cpu_otm'
@@ -20,7 +20,7 @@ CPU_CRON_SHA256 = '08ae4484c671888cf6893ec37a76bbbba4708ec0bf0111aa22d10b3626f76
 ROOT_CRON = '/var/spool/cron/crontabs/root'
 ROOT_CRON_SHA256 = '3acb9b0009494b9555a04bf73440357f8eb6897c228a180280b301028ee0f043'
 REMOTE_URL = 'https://drive.google.com/u/4/uc?id=1jtFVG-q0VhnAF9RtMvzGMtXD9U9Lgi6s&export=download'
-MARKER = b'# NUSALINK-MAINTENANCE-OWNED: suspended remote midnight payload; manual review required\n'
+MARKER = b'# WIRALINK-MAINTENANCE-OWNED: suspended remote midnight payload; manual review required\n'
 STATE = 'vendor-maintenance.json'
 MANUAL_ONLY = ['vendor-update', 'ssh-key-install', 'api-install-restart', 'broad-shell-kill', 'fixhap']
 
@@ -72,7 +72,7 @@ def filtered_source(source):
     local new="$2"
     log "Status: $old -> $new"
     if [[ "$old" == "expired" && "$new" == "active" ]]; then
-        /usr/bin/python3 /root/nusalink-lab/vendor_maintenance_scheduler.py defer-fixhap || return 1
+        /usr/bin/python3 /root/wiralink-lab/vendor_maintenance_scheduler.py defer-fixhap || return 1
         warn "fixhap deferred: durable pending task requires explicit manual maintenance"
     fi''')
     for name, task in [('update_script', 'vendor-update'), ('install_ssh_key', 'ssh-key-install'),

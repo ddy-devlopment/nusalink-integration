@@ -157,7 +157,7 @@ class TargetFiles:
         auth = self.before[self.paths[0]]
         token = self.public.split()[1].encode()
         release.require(not any(token in line.split() for line in auth.splitlines()), 'PANEL_KEY_ALREADY_PRESENT')
-        forced = b'restrict,command="/usr/bin/python3 -B /root/nusalink-lab/lab-entry.py" '
+        forced = b'restrict,command="/usr/bin/python3 -B /root/wiralink-lab/lab-entry.py" '
         self.after[self.paths[0]] = auth + (b'\n' if auth and not auth.endswith(b'\n') else b'') + forced + self.public.encode() + b'\n'
         if len(self.paths) == 1:
             return

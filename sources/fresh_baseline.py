@@ -9,7 +9,7 @@ from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey, X
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
-CONTEXT = b'nusalink-fresh-baseline-v1'
+CONTEXT = b'wiralink-fresh-baseline-v1'
 
 
 def canonical(value):

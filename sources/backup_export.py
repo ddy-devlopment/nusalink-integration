@@ -16,8 +16,8 @@ from backup_restore import (CONTEXT, HOST, MAX_ENTRIES, MAX_FILE_BYTES, MAX_TOTA
                             MAX_PAYLOAD_BYTES, allowed_path, context, load_json,
                             manifest_hash, open_directory, validate_payload)
 
-ROOT = Path('/root/nusalink-lab')
-LOCK = Path('/run/lock/nusalink-vpn.lock')
+ROOT = Path('/root/wiralink-lab')
+LOCK = Path('/run/lock/wiralink-vpn.lock')
 MACHINE_ID = Path('/etc/machine-id')
 
 

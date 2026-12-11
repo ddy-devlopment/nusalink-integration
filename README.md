@@ -1,4 +1,4 @@
-# NusaLink VPN Integration
+# WiraLink VPN Integration
 
 Installer integrasi panel untuk **VPS fresh yang sudah terpasang vendor VPN**.
 Repo ini terpisah dari aplikasi panel/PPOB. Paket hanya berisi source integrasi,
@@ -9,28 +9,29 @@ tetap disabled.** Distribusi via GitHub tidak mengubah status acceptance.
 
 ## Instalasi 1x Command (Quickstart)
 
-Release publik terbaru: [rc-d49a27eb16d902cd](https://github.com/ddy-devlopment/nusalink-integration/releases/tag/rc-d49a27eb16d902cd).
+Source ini memakai namespace WiraLink. Paket WiraLink dibangun dengan langkah
+**Build lokal** di bawah; release lama belum berisi rename ini. Untuk kandidat
+lokal, salin `install.sh` beserta descriptor/checksum hasil build melalui proses
+publikasi release sebelum memakai bootstrap download pada VPS baru.
 Jalankan sebagai `root` **setelah OS + script vendor fresh yang kompatibel terpasang**.
 Command di bawah mendeteksi otomatis IPv4 global VPS, membuat UUID node baru,
 mengecek/memasang prasyarat OS (`--ensure-deps`), menjalankan `preflight` + `install`,
 menunggu aktivasi selesai, lalu mencetak JSON `status` beserta `nodeRegistration`
 (`host`, `nodeId`, `machineId`, `sshHostKeyFingerprint`) untuk didaftarkan ke panel.
 
+Setelah release WiraLink dipublikasikan, gunakan URL tag dan SHA256 `install.sh`
+dari hasil build tersebut. Jangan memakai checksum atau paket release sebelumnya.
+Contoh pemanggilan bootstrap yang sudah diunduh dan diverifikasi:
+
 ```sh
-curl --fail --location --proto '=https' --tlsv1.2 \
-  https://github.com/ddy-devlopment/nusalink-integration/releases/download/rc-d49a27eb16d902cd/install.sh \
-  -o /root/nusalink-install.sh && \
-printf '%s  %s\n' 4b8b3b4f2d6566b2e662ff38a70e6834d10eb9026173a8d8c9d36e52df7159e3 /root/nusalink-install.sh | sha256sum --check - && \
-bash /root/nusalink-install.sh quickstart \
+bash /root/wiralink-install.sh quickstart \
   --ensure-deps \
   --backup-recipient 'BASE64_X25519_PUBLIC_KEY' \
   --panel-ssh-key 'ssh-ed25519 PANEL_PUBLIC_KEY'
 ```
 
-Enam aset release telah diunduh ulang tanpa autentikasi dan seluruh checksum cocok.
-Alur bootstrap download/cache → `status` juga lulus pada container kosong.
-Ini bukan bukti pemasangan live fresh. Tag di atas menunjuk source release yang
-dibekukan; dokumentasi branch `main` dapat lebih baru.
+Build menghasilkan enam aset beserta checksum baru. Verifikasi lokal tidak
+membuktikan pemasangan live fresh atau ketersediaan aset pada GitHub Releases.
 
 - Kedua *public key* bersifat tetap dan dapat dipakai ulang di semua VPS baru.
   **Private key backup tetap off-node; private key SSH panel tetap di host panel.**
@@ -38,10 +39,10 @@ dibekukan; dokumentasi branch `main` dapat lebih baru.
 - Mode interaktif/bertahap tetap didukung penuh:
 
 ```sh
-bash /root/nusalink-install.sh configure
-bash /root/nusalink-install.sh preflight
-bash /root/nusalink-install.sh install
-bash /root/nusalink-install.sh status
+bash /root/wiralink-install.sh configure
+bash /root/wiralink-install.sh preflight
+bash /root/wiralink-install.sh install
+bash /root/wiralink-install.sh status
 ```
 
 Pada `configure` interaktif, IPv4 VPS tunggal otomatis terdeteksi sebagai nilai
@@ -50,7 +51,7 @@ Settings disimpan root-only mode `0600` di `/root/integration-settings.json`.
 
 `preflight` harus berhasil sebelum `install`. Installer melakukan preflight lagi,
 menyimpan encrypted baseline, lalu menjalankan unit systemd
-`nusalink-integration-install`. Gunakan `status` untuk membaca hasil durable.
+`wiralink-integration-install`. Gunakan `status` untuk membaca hasil durable.
 Status `submitted` bukan `activated`. Disconnect, error, atau stage yang sudah
 ada bukan izin replay: periksa `status` dan receipt yang dipertahankan.
 
@@ -64,8 +65,8 @@ ada bukan izin replay: periksa `status` dan receipt yang dipertahankan.
 - Belum ada akun VPN pelanggan; admin SSH existing dipertahankan.
 
 Integrasi memasang SSH forced-command bridge, quota/expiry/IP limiter, penyesuaian
-proxy source, dan backup state v4 terenkripsi. Direktori runtime kompatibilitas
-tetap `/root/nusalink-lab`; itu nama path, bukan identitas atau data lab.
+proxy source, dan backup state v4 terenkripsi. Direktori runtime adalah
+`/root/wiralink-lab`; itu nama path, bukan identitas atau data lab.
 Original vendor dan journal disimpan untuk recovery. Menu vendor dipertahankan,
 hourly reboot yang dikenali dinonaktifkan, dan tidak ada reboot otomatis installer.
 
@@ -79,7 +80,7 @@ Backup v4 mencakup state integrasi, bukan OS atau database/key panel.
 Repo/release tidak membawa database panel, akun/credential pelanggan, secrets,
 private keys, backup, receipt operasi, atau fixture historis. Pengaturan target
 dibuat pada VPS tujuan. **Data runtime setelah instalasi dapat mengandung secrets**
-dan harus tetap privat; jangan mengunggah `/root/nusalink-lab` atau stage ke repo.
+dan harus tetap privat; jangan mengunggah `/root/wiralink-lab` atau stage ke repo.
 
 Engine vendor disimpan byte-identical agar pin dan transform yang ditinjau tetap
 valid. Adapter meniadakan pengiriman notifikasi credential pada jalur managed;
@@ -89,7 +90,7 @@ raw engine bukan entrypoint pengguna. Lihat `THIRD_PARTY.md`.
 
 ```sh
 python3 tools/audit.py
-python3 tools/build.py --repository OWNER/nusalink-integration
+python3 tools/build.py --repository ddy-devlopment/wiralink-integration --output dist/wiralink
 ```
 
 Hasil di `dist/`: archive content-addressed, checksum archive/manifest,

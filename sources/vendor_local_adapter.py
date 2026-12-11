@@ -175,14 +175,14 @@ def run_create(protocol, username, *, days, ip_limit, ip, password=None, quota_g
     stdin = ''
     if protocol == 'ssh':
         # -c gives read its own stdin without sharing Bash's source parser.
-        source = ('IFS= read -r NUSALINK_CREATE_PASSWORD || exit 1\n'
-                  'set -- "$1" "$NUSALINK_CREATE_PASSWORD" "$2" "$3"\n'
-                  'unset NUSALINK_CREATE_PASSWORD\n' + source)
+        source = ('IFS= read -r WIRALINK_CREATE_PASSWORD || exit 1\n'
+                  'set -- "$1" "$WIRALINK_CREATE_PASSWORD" "$2" "$3"\n'
+                  'unset WIRALINK_CREATE_PASSWORD\n' + source)
         args = [username, str(ip_limit), str(days)]
         stdin = password + '\n'
     try:
         result = runner(['/bin/bash', '--noprofile', '--norc', '-c', source,
-                         'nusalink-vendor-create', *args], input=stdin,
+                         'wiralink-vendor-create', *args], input=stdin,
                         capture_output=True, text=True, timeout=125,
                         env={'PATH': '/usr/sbin:/usr/bin:/sbin:/bin', 'LC_ALL': 'C', 'TERM': 'dumb'})
     except (OSError, subprocess.SubprocessError):
