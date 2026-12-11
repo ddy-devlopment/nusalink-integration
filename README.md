@@ -9,29 +9,30 @@ tetap disabled.** Distribusi via GitHub tidak mengubah status acceptance.
 
 ## Instalasi 1x Command (Quickstart)
 
-Source ini memakai namespace WiraLink. Paket WiraLink dibangun dengan langkah
-**Build lokal** di bawah; release lama belum berisi rename ini. Untuk kandidat
-lokal, salin `install.sh` beserta descriptor/checksum hasil build melalui proses
-publikasi release sebelum memakai bootstrap download pada VPS baru.
+Release WiraLink terbaru: [rc-164a2e3857e99afe](https://github.com/ddy-devlopment/wiralink-integration/releases/tag/rc-164a2e3857e99afe).
 Jalankan sebagai `root` **setelah OS + script vendor fresh yang kompatibel terpasang**.
 Command di bawah mendeteksi otomatis IPv4 global VPS, membuat UUID node baru,
 mengecek/memasang prasyarat OS (`--ensure-deps`), menjalankan `preflight` + `install`,
 menunggu aktivasi selesai, lalu mencetak JSON `status` beserta `nodeRegistration`
 (`host`, `nodeId`, `machineId`, `sshHostKeyFingerprint`) untuk didaftarkan ke panel.
 
-Setelah release WiraLink dipublikasikan, gunakan URL tag dan SHA256 `install.sh`
-dari hasil build tersebut. Jangan memakai checksum atau paket release sebelumnya.
-Contoh pemanggilan bootstrap yang sudah diunduh dan diverifikasi:
+Ganti kedua placeholder public key, lalu salin seluruh command berikut:
 
 ```sh
+curl --fail --location --proto '=https' --tlsv1.2 \
+  https://github.com/ddy-devlopment/wiralink-integration/releases/download/rc-164a2e3857e99afe/install.sh \
+  -o /root/wiralink-install.sh && \
+printf '%s  %s\n' f0890fdacdb96c0a20aa7ddf978502733ca5c4d5edf79dc562340ed7018b2bc9 /root/wiralink-install.sh | sha256sum --check - && \
 bash /root/wiralink-install.sh quickstart \
   --ensure-deps \
   --backup-recipient 'BASE64_X25519_PUBLIC_KEY' \
   --panel-ssh-key 'ssh-ed25519 PANEL_PUBLIC_KEY'
 ```
 
-Build menghasilkan enam aset beserta checksum baru. Verifikasi lokal tidak
-membuktikan pemasangan live fresh atau ketersediaan aset pada GitHub Releases.
+Enam aset release telah diunduh ulang tanpa autentikasi dan seluruh checksum
+cocok. Delapan tes distribusi offline lulus. Ini bukan bukti pemasangan live
+fresh. Tag release menunjuk source paket yang dibekukan; README branch `main`
+dapat lebih baru.
 
 - Kedua *public key* bersifat tetap dan dapat dipakai ulang di semua VPS baru.
   **Private key backup tetap off-node; private key SSH panel tetap di host panel.**
